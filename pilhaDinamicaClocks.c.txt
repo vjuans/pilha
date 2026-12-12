@@ -1,0 +1,194 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <time.h>
+#define tamanho 50000 //a pilha dinamica guarda no maximo 50.000 elementos
+
+typedef struct no {
+	int dado;
+	struct no *prox; //proximo no da pilha (o que esta logo abaixo)
+} No;
+
+typedef struct pilha {
+	No *topo;
+	int quantidadeElementos; //usado para verificar se a pilha estah cheia
+} Pilha;
+
+Pilha p;
+
+void inserir(int valor);
+int remover();
+void imprimir();
+int verificarCheia();
+int verificarVazia();
+void inicializar();
+
+void inserir(int valor) {
+	No *novoNo;
+	//verificar se a pilha nao esta cheia
+	if(!verificarCheia()) {
+		//aloca dinamicamente o novo no
+		novoNo = (No *) malloc(sizeof(No));
+		if(novoNo == NULL) {
+			printf("Nao ha memoria disponivel para alocar o no.");
+			return;
+		}
+		novoNo->dado = valor;
+		//o novo no aponta para o antigo topo
+		novoNo->prox = p.topo;
+		//atualiza o topo da pilha
+		p.topo = novoNo;
+		//atualiza a quantidade de elementos da pilha
+		p.quantidadeElementos = p.quantidadeElementos + 1;
+	} else {
+		printf("Nao eh possivel inserir elemento na pilha pois ela estah cheia");
+	}
+}
+
+int remover() {
+	No *noRemovido;
+	int valorRemovido;
+	//verificar se a pilha nao esta vazia
+	if(!verificarVazia()) {
+		//guarda o no do topo e o seu valor
+		noRemovido = p.topo;
+		valorRemovido = noRemovido->dado;
+		//atualiza o topo da pilha
+		p.topo = noRemovido->prox;
+		//libera a memoria do no removido
+		free(noRemovido);
+		//atualiza a quantidade de elementos da pilha
+		p.quantidadeElementos = p.quantidadeElementos - 1;
+		return valorRemovido;
+	}
+	else {
+		printf("A pilha estah vazia.");
+		return 0;
+	}
+}
+
+void imprimir() {
+	No *noAtual;
+	//verificar se a pilha nao esta vazia
+	if(!verificarVazia()) {
+		//percorre a pilha do topo ate a base
+		for(noAtual = p.topo; noAtual != NULL; noAtual = noAtual->prox) {
+			printf("%d ", noAtual->dado);
+		}
+	}
+	else {
+		printf("A pilha estah vazia.");
+	}
+}
+
+int verificarCheia() {
+	if(p.quantidadeElementos == tamanho)
+		return 1;
+	else return 0;
+}
+
+int verificarVazia() {
+	if(p.topo == NULL)
+		return 1;
+	else return 0;
+}
+
+void inicializar() {
+	No *noRemovido;
+	//libera todos os nos que ainda estiverem na pilha
+	while(p.topo != NULL) {
+		noRemovido = p.topo;
+		p.topo = noRemovido->prox;
+		free(noRemovido);
+	}
+	p.quantidadeElementos = 0;
+}
+
+int numeroAleatorio(int low, int high) {
+	int k;
+	double d;
+	d = (double) rand () / ((double) tamanho + 1);
+	k = d * (high - low + 1);
+	return low + k;
+}
+
+int obterDado() {
+	return numeroAleatorio(0, tamanho);
+}
+
+void exibirDado(int valor) {
+	printf("\nElemento: %i", valor);
+}
+
+double start, finish, elapsed;
+
+int main(int argc, char *argv[]) {
+	int opcao, valor, indice, quantidade;
+	printf("Digite a quantidade de elementos para testar: ");
+	scanf("%d", &quantidade);
+	inicializar();
+	do {
+		printf("\n     MENU");
+		printf("\n1. Inserir %d elementos na pilha dinamica", quantidade);
+		printf("\n2. Remover %d elementos da pilha dinamica", quantidade);
+		printf("\n3. Imprimir a pilha dinamica");
+		printf("\n4. Inicializar pilha dinamica");
+		printf("\n5. Sair");
+		printf("\nDigite a opcao: ");
+		scanf("%d", &opcao);
+
+		switch(opcao) {
+			case 1:
+				inicializar();
+				start = (double) clock();
+				for(indice = 0; indice < quantidade; indice++) {
+					valor = obterDado();
+					inserir(valor);
+					exibirDado(valor);
+				}
+				finish = (double) clock();
+				elapsed = finish - start;
+				printf("\nForam utilizados %.2f clocks", elapsed);
+				break;
+			case 2:
+				inicializar();
+				for(indice = 0; indice < quantidade; indice++) {
+					valor = obterDado();
+					inserir(valor);
+				}
+				start = (double) clock();
+				for(indice = 0; indice < quantidade; indice++) {
+					valor = remover();
+					exibirDado(valor);
+				}
+				finish = (double) clock();
+				elapsed = finish - start;
+				printf("\nForam utilizados %.2f clocks", elapsed);
+				break;
+			case 3:
+				inicializar();
+				for(indice = 0; indice < quantidade; indice++) {
+					valor = obterDado();
+					inserir(valor);
+				}
+				start = (double) clock();
+				imprimir();
+				finish = (double) clock();
+				elapsed = finish - start;
+				printf("\nForam utilizados %.2f clocks", elapsed);
+				break;
+			case 4:
+				inicializar();
+				break;
+			case 5:
+				inicializar(); //libera a memoria antes de sair
+				printf("\nEncerrando o programa...");
+				break;
+			default:
+				printf("\nOpcao invalida. Escolha um numero de 1 a 5.");
+		}
+
+	} while(opcao != 5);
+	return 0;
+}
